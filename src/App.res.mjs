@@ -15,9 +15,6 @@ function start() {
   };
   var el = document.getElementById("app");
   var mount = (el == null) ? PervasivesU.failwith("Missing #app mount element") : el;
-  var badge = document.createElement("div");
-  badge.className = "doomsday-badge";
-  mount.appendChild(badge);
   var fallbackWrap = document.createElement("div");
   var fallbackDigits = document.createElement("div");
   var fallbackSub = document.createElement("div");
@@ -72,11 +69,6 @@ function start() {
     dockWrap.className = "hud-dock-wrap" + (
       state.hudHidden ? " hidden" : ""
     );
-    badge.className = "doomsday-badge" + (
-      state.wasZero ? " zero" : ""
-    ) + (
-      state.hudHidden ? " dim" : ""
-    );
   };
   var sync = function () {
     var now = Date.now();
@@ -106,12 +98,6 @@ function start() {
       
     }
     var badgeText = rem.isZero || !isPreview ? "Its time for Doom" : "Its time for Doom · Preview";
-    badge.textContent = badgeText;
-    badge.className = "doomsday-badge" + (
-      rem.isZero ? " zero" : ""
-    ) + (
-      state.hudHidden ? " dim" : ""
-    );
     previewBtn.textContent = isPreview ? "Live IST" : "Preview Zero";
     previewBtn.setAttribute("aria-pressed", isPreview ? "true" : "false");
     previewBtn.className = "hud-pill" + (

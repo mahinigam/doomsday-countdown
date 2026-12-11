@@ -67,11 +67,6 @@ let start = () => {
   | None => failwith("Missing #app mount element")
   }
 
-  // Badge
-  let badge = createElement("div")
-  setClassName(badge, "doomsday-badge")
-  appendChild(mount, badge)
-
   // WebGL2 fallback container
   let fallbackWrap = createElement("div")
   let fallbackDigits = createElement("div")
@@ -137,7 +132,6 @@ let start = () => {
 
   let syncHudVisibility = () => {
     setClassName(dockWrap, "hud-dock-wrap" ++ (state.hudHidden ? " hidden" : ""))
-    setClassName(badge, "doomsday-badge" ++ (state.wasZero ? " zero" : "") ++ (state.hudHidden ? " dim" : ""))
   }
 
   let sync = () => {
@@ -175,11 +169,6 @@ let start = () => {
       "Its time for Doom"
     }
 
-    setTextContent(badge, badgeText)
-    setClassName(
-      badge,
-      "doomsday-badge" ++ (rem.isZero ? " zero" : "") ++ (state.hudHidden ? " dim" : ""),
-    )
     setTextContent(previewBtn, isPreview ? "Live IST" : "Preview Zero")
     setAttribute(previewBtn, "aria-pressed", isPreview ? "true" : "false")
     setClassName(previewBtn, "hud-pill" ++ (isPreview ? " active" : ""))

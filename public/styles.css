@@ -277,48 +277,8 @@ body {
   color: #fff4d6;
 }
 
-/* Bottom-left Ceremonial Title Emblem */
-.doomsday-badge {
-  position: fixed;
-  left: 24px;
-  bottom: 28px;
-  z-index: 15;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  background: linear-gradient(135deg, #fff0bf 0%, #e4bc54 48%, #a67f22 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 12px rgba(212, 175, 55, 0.36));
-  pointer-events: none;
-  transition: opacity 320ms ease, filter 400ms ease;
-}
-
-.doomsday-badge.dim {
-  opacity: 0.28;
-}
-
-.doomsday-badge.zero {
-  background: linear-gradient(135deg, #fff4d6 0%, #2ce67a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 18px rgba(44, 230, 122, 0.85));
-}
-
-/* Responsive mobile framing: badge moves cleanly to top-center so zero overlap with bottom dock */
+/* Responsive mobile framing */
 @media (max-width: 720px) {
-  .doomsday-badge {
-    left: 50%;
-    bottom: auto;
-    top: 20px;
-    transform: translateX(-50%);
-    font-size: 13px;
-    white-space: nowrap;
-  }
-
   .hud-dock-wrap {
     bottom: 18px;
     max-width: calc(100vw - 24px);

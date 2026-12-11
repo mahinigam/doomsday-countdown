@@ -1,13 +1,13 @@
 rescript = 1
 rule astj
-  command = /app/applet/node_modules/rescript/linux/bsc.exe  -bs-v 11.1.4 -uncurried  -absname -bs-ast -o $out $i
+  command = /Users/mahinigam/Codes/halo_clock_doomsday/node_modules/rescript/darwinarm64/bsc.exe  -bs-v 11.1.4 -uncurried  -absname -bs-ast -o $out $i
 o src/App.ast : astj ../../src/App.res
 rule deps
-  command = /app/applet/node_modules/rescript/linux/bsb_helper.exe -hash b10418690dc7257de8659d183216339b $in
+  command = /Users/mahinigam/Codes/halo_clock_doomsday/node_modules/rescript/darwinarm64/bsb_helper.exe -hash b10418690dc7257de8659d183216339b $in
   restat = 1
 o src/App.d : deps src/App.ast
 rule mij
-  command = /app/applet/node_modules/rescript/linux/bsc.exe -I src   -uncurried -bs-package-name halo-clock-doomsday -bs-package-output esmodule:$in_d:.res.mjs $i
+  command = /Users/mahinigam/Codes/halo_clock_doomsday/node_modules/rescript/darwinarm64/bsc.exe -I src   -uncurried -bs-package-name halo-clock-doomsday -bs-package-output esmodule:$in_d:.res.mjs $i
   dyndep = 1
   restat = 1
 o src/App.cmj src/App.cmi ../../src/App.res.mjs : mij src/App.ast
