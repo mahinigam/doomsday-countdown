@@ -1,0 +1,14 @@
+rescript = 1
+rule cp
+  command = cp $i $out
+rule touch
+ command = touch $out
+o App.cmi : cp ../bs/src/App.cmi
+o App.cmj : cp ../bs/src/App.cmj
+o App.cmt : cp ../bs/src/App.cmt
+o App.res : cp ../../src/App.res
+o Countdown.cmi : cp ../bs/src/Countdown.cmi
+o Countdown.cmj : cp ../bs/src/Countdown.cmj
+o Countdown.cmt : cp ../bs/src/Countdown.cmt
+o Countdown.res : cp ../../src/Countdown.res
+build install.stamp : touch App.cmi App.cmj Countdown.cmi Countdown.cmj 

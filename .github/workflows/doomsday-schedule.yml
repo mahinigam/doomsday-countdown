@@ -1,0 +1,25 @@
+name: Doomsday Schedule (2h Alert & Self-Destruct)
+
+on:
+  schedule:
+    # 10:45 AM IST on Dec 17 == 05:15 UTC on Dec 17
+    - cron: "15 5 17 12 *"
+    # 12:45 PM IST on Dec 17 == 07:15 UTC on Dec 17
+    - cron: "15 7 17 12 *"
+  workflow_dispatch:
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger 2-hour email alert or self-destruct based on UTC time
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          HOUR=$(date -u +%H)
+          if [ "$HOUR" -lt "7" ]; then
+            curl -sf -X POST "$APP_URL/api/alert-2h" -H "Authorization: Bearer $CRON_SECRET"
+          else
+            curl -sf -X POST "$APP_URL/api/self-destruct" -H "Authorization: Bearer $CRON_SECRET"
+          fi
