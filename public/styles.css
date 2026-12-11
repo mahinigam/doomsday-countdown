@@ -6,6 +6,32 @@
   padding: 0;
 }
 
+:root {
+  --lg-tint-rgb: 255, 186, 102;
+  --lg-accent-rgb: 44, 230, 122;
+  --lg-rim-hi: rgba(255, 248, 232, 0.72);
+  --lg-rim-mid: rgba(44, 230, 122, 0.34);
+  --lg-glass-bg-top: rgba(255, 255, 255, 0.13);
+  --lg-glass-bg-bot: rgba(12, 26, 18, 0.36);
+  --lg-caustic-color: rgba(255, 224, 166, 0.24);
+}
+
+/* Ambient scene-synced Liquid Glass optical tinting */
+body[data-phase="preview"] {
+  --lg-rim-mid: rgba(255, 198, 105, 0.48);
+  --lg-caustic-color: rgba(255, 198, 105, 0.30);
+}
+
+body[data-phase="finale"],
+body[data-phase="smolder"] {
+  --lg-tint-rgb: 44, 230, 122;
+  --lg-rim-hi: rgba(212, 255, 232, 0.88);
+  --lg-rim-mid: rgba(44, 230, 122, 0.72);
+  --lg-glass-bg-top: rgba(44, 230, 122, 0.16);
+  --lg-glass-bg-bot: rgba(6, 28, 16, 0.44);
+  --lg-caustic-color: rgba(44, 230, 122, 0.36);
+}
+
 html,
 body {
   width: 100%;
@@ -26,76 +52,252 @@ body {
   touch-action: none;
 }
 
-.hud-bar {
+/* Unified Floating Apple Liquid Glass Dock (Zero Viewport Occlusion) */
+.hud-dock-wrap {
   position: fixed;
-  right: 22px;
+  left: 50%;
   bottom: 22px;
-  z-index: 10;
+  transform: translateX(-50%);
+  z-index: 20;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  pointer-events: none;
 }
 
-/* Apple Liquid Glass HUD pills */
-.hud-pill {
-  appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+/* State-of-the-Art Apple Liquid Glass Optical Surface */
+.lg-surface {
+  position: relative;
+  isolation: isolate;
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      115% 175% at var(--mx, 50%) var(--my, 12%),
+      var(--lg-caustic-color) 0%,
+      rgba(255, 255, 255, 0.06) 44%,
+      transparent 74%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.19) 0%,
+      rgba(255, 255, 255, 0.04) 45%,
+      var(--lg-glass-bg-bot) 100%
+    );
+  /* Fallback frosted optical blur for browsers without SVG backdrop-filter */
+  backdrop-filter: blur(22px) saturate(195%) contrast(108%) brightness(1.08);
+  -webkit-backdrop-filter: blur(22px) saturate(195%) contrast(108%) brightness(1.08);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.56),
+    inset 0 -1.5px 1.5px rgba(0, 0, 0, 0.38),
+    inset 0 0 22px rgba(var(--lg-tint-rgb), 0.11),
+    0 16px 40px rgba(0, 0, 0, 0.62),
+    0 0 28px rgba(var(--lg-accent-rgb), 0.12);
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease,
+    box-shadow 360ms ease,
+    background 420ms ease;
+}
+
+/* True SVG optical bevel refraction + RGB chromatic edge dispersion in Chromium */
+@supports (backdrop-filter: url(#liquid-glass-lens)) {
+  .lg-surface {
+    backdrop-filter: url(#liquid-glass-lens) blur(7px) saturate(200%) brightness(1.10);
+  }
+}
+
+/* Pointer-reactive conic specular liquid-mercury rim (1.5px masked edge) */
+.lg-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--rim-angle, 15deg) at 50% 50%,
+    rgba(255, 252, 244, 0.92) 0deg,
+    rgba(255, 212, 130, 0.34) 48deg,
+    var(--lg-rim-mid) 130deg,
+    rgba(255, 255, 255, 0.14) 210deg,
+    rgba(var(--lg-tint-rgb), 0.62) 288deg,
+    rgba(255, 252, 244, 0.92) 360deg
+  );
+  opacity: var(--rim-glow, 0.82);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+/* Crisp top glass meniscus specular highlight crescent */
+.lg-surface::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 2px;
+  height: 46%;
+  border-radius: 999px;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(16, 32, 22, 0.42) 100%
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.05) 60%,
+    transparent 100%
   );
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 8px 24px rgba(0, 0, 0, 0.45);
-  color: #cbe2d3;
+  pointer-events: none;
+}
+
+.hud-dock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  pointer-events: auto;
+}
+
+.hud-dock-wrap.hidden .hud-dock {
+  opacity: 0;
+  transform: translateY(28px) scale(0.94);
+  pointer-events: none;
+}
+
+.hud-sep {
+  width: 1px;
+  height: 16px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  flex-shrink: 0;
+}
+
+.hud-pill {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #d6ebe0;
   font-family: "Michroma", ui-sans-serif, sans-serif;
   font-size: 10px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
-  padding: 9px 16px;
+  padding: 9px 15px;
   border-radius: 999px;
   cursor: pointer;
-  transition: border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  white-space: nowrap;
+  transition:
+    background 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    color 200ms ease,
+    box-shadow 260ms ease,
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .hud-pill:hover {
-  border-color: rgba(255, 210, 125, 0.55);
-  color: #fff4d6;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 212, 130, 0.07) 100%
+  );
+  border-color: rgba(255, 232, 185, 0.26);
+  color: #fff6de;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 2px 12px rgba(0, 0, 0, 0.22);
 }
 
 .hud-pill:active {
-  transform: scale(0.97);
+  transform: scale(0.95);
+}
+
+.hud-pill:focus-visible,
+.hud-restore:focus-visible {
+  outline: 1.5px solid rgba(44, 230, 122, 0.85);
+  outline-offset: 2px;
 }
 
 .hud-pill.active {
-  border-color: rgba(44, 230, 122, 0.65);
-  color: #2ce67a;
+  background: linear-gradient(
+    180deg,
+    rgba(44, 230, 122, 0.26) 0%,
+    rgba(16, 86, 46, 0.34) 100%
+  );
+  border-color: rgba(44, 230, 122, 0.56);
+  color: #9effc4;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 0 18px rgba(44, 230, 122, 0.25);
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 0 14px rgba(44, 230, 122, 0.22),
+    0 0 20px rgba(44, 230, 122, 0.24);
 }
 
+.hud-pill-quiet {
+  color: #9bb8a8;
+  padding: 9px 13px;
+}
+
+.hud-pill-quiet:hover {
+  color: #e4f7ec;
+}
+
+/* Cinema mode restore trigger */
+.hud-restore {
+  position: absolute;
+  bottom: 0;
+  appearance: none;
+  border: none;
+  color: #cbe2d3;
+  font-family: "Michroma", ui-sans-serif, sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(16px) scale(0.92);
+  pointer-events: none;
+}
+
+.hud-dock-wrap.hidden .hud-restore {
+  opacity: 0.85;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.hud-restore:hover {
+  opacity: 1;
+  color: #fff4d6;
+}
+
+/* Bottom-left Ceremonial Title Emblem */
 .doomsday-badge {
   position: fixed;
   left: 24px;
-  bottom: 22px;
-  z-index: 10;
+  bottom: 28px;
+  z-index: 15;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  background: linear-gradient(135deg, #fce39a 0%, #e2b94f 48%, #a88224 100%);
+  background: linear-gradient(135deg, #fff0bf 0%, #e4bc54 48%, #a67f22 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.35));
+  filter: drop-shadow(0 2px 12px rgba(212, 175, 55, 0.36));
   pointer-events: none;
+  transition: opacity 320ms ease, filter 400ms ease;
+}
+
+.doomsday-badge.dim {
+  opacity: 0.28;
 }
 
 .doomsday-badge.zero {
@@ -103,7 +305,35 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 16px rgba(44, 230, 122, 0.75));
+  filter: drop-shadow(0 0 18px rgba(44, 230, 122, 0.85));
+}
+
+/* Responsive mobile framing: badge moves cleanly to top-center so zero overlap with bottom dock */
+@media (max-width: 720px) {
+  .doomsday-badge {
+    left: 50%;
+    bottom: auto;
+    top: 20px;
+    transform: translateX(-50%);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .hud-dock-wrap {
+    bottom: 18px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .hud-dock {
+    padding: 4px 5px;
+    gap: 2px;
+  }
+
+  .hud-pill {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    padding: 8px 11px;
+  }
 }
 
 /* Graceful WebGL2 fallback */

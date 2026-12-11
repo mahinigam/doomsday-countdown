@@ -1,8 +1,8 @@
 11.1.4
-/Users/mahinigam/Codes/halo_clock_doomsday
+/app/applet
 0
 0
-rescript.json	0x1.ac6dbf6cp+30
-src	0x1.ac6dc008p+30
+rescript.json	0x1.ac6deaf3fb709p+30
+src	0x1.ac6deaf3e7305p+30
 ===
-/Users/mahinigam/Codes/halo_clock_doomsday/node_modules/rescript/darwinarm64/rescript.exe	0x1.ac6dd43cp+30
+/app/applet/node_modules/rescript/linux/rescript.exe	0x1.ac6df939aa653p+30

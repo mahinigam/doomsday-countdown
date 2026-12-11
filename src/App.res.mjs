@@ -9,6 +9,7 @@ function start() {
   var state = {
     previewEndMs: undefined,
     audioEnabled: false,
+    hudHidden: false,
     lastSecond: -1,
     wasZero: false
   };
@@ -28,17 +29,55 @@ function start() {
     fallbackWrap.appendChild(fallbackSub);
     mount.appendChild(fallbackWrap);
   }
-  var hudBar = document.createElement("div");
-  hudBar.className = "hud-bar";
+  var dockWrap = document.createElement("div");
+  dockWrap.className = "hud-dock-wrap";
+  var dock = document.createElement("nav");
+  dock.className = "hud-dock lg-surface";
+  dock.setAttribute("aria-label", "Clock controls");
   var audioBtn = document.createElement("button");
   audioBtn.className = "hud-pill";
+  audioBtn.setAttribute("type", "button");
+  audioBtn.setAttribute("aria-pressed", "false");
   audioBtn.textContent = "Sound: Off";
+  var sep1 = document.createElement("span");
+  sep1.className = "hud-sep";
+  sep1.setAttribute("aria-hidden", "true");
   var previewBtn = document.createElement("button");
   previewBtn.className = "hud-pill";
+  previewBtn.setAttribute("type", "button");
+  previewBtn.setAttribute("aria-pressed", "false");
   previewBtn.textContent = "Preview Zero";
-  hudBar.appendChild(audioBtn);
-  hudBar.appendChild(previewBtn);
-  mount.appendChild(hudBar);
+  var sep2 = document.createElement("span");
+  sep2.className = "hud-sep";
+  sep2.setAttribute("aria-hidden", "true");
+  var hideBtn = document.createElement("button");
+  hideBtn.className = "hud-pill hud-pill-quiet";
+  hideBtn.setAttribute("type", "button");
+  hideBtn.setAttribute("aria-label", "Hide controls");
+  hideBtn.textContent = "Cinema";
+  dock.appendChild(audioBtn);
+  dock.appendChild(sep1);
+  dock.appendChild(previewBtn);
+  dock.appendChild(sep2);
+  dock.appendChild(hideBtn);
+  var restoreBtn = document.createElement("button");
+  restoreBtn.className = "hud-restore lg-surface";
+  restoreBtn.setAttribute("type", "button");
+  restoreBtn.setAttribute("aria-label", "Show controls");
+  restoreBtn.textContent = "Controls";
+  dockWrap.appendChild(dock);
+  dockWrap.appendChild(restoreBtn);
+  mount.appendChild(dockWrap);
+  var syncHudVisibility = function () {
+    dockWrap.className = "hud-dock-wrap" + (
+      state.hudHidden ? " hidden" : ""
+    );
+    badge.className = "doomsday-badge" + (
+      state.wasZero ? " zero" : ""
+    ) + (
+      state.hudHidden ? " dim" : ""
+    );
+  };
   var sync = function () {
     var now = Date.now();
     var pEnd = state.previewEndMs;
@@ -47,10 +86,12 @@ function start() {
     var digits = Countdown.toEightDigits(rem);
     var masks = digits.map(Countdown.segmentMask);
     var colonOn = Js_math.floor_int(now / 500.0) % 2 === 0;
+    var isPreview = Belt_Option.isSome(state.previewEndMs);
     window.__HALO_BRIDGE__.setClockState({
           masks: masks,
           colonOn: colonOn,
-          isZero: rem.isZero
+          isZero: rem.isZero,
+          isPreview: isPreview
         });
     if (rem.seconds !== state.lastSecond && !rem.isZero) {
       state.lastSecond = rem.seconds;
@@ -64,13 +105,15 @@ function start() {
       }
       
     }
-    var isPreview = Belt_Option.isSome(state.previewEndMs);
     var badgeText = rem.isZero || !isPreview ? "Its time for Doom" : "Its time for Doom · Preview";
     badge.textContent = badgeText;
     badge.className = "doomsday-badge" + (
       rem.isZero ? " zero" : ""
+    ) + (
+      state.hudHidden ? " dim" : ""
     );
     previewBtn.textContent = isPreview ? "Live IST" : "Preview Zero";
+    previewBtn.setAttribute("aria-pressed", isPreview ? "true" : "false");
     previewBtn.className = "hud-pill" + (
       isPreview ? " active" : ""
     );
@@ -85,6 +128,7 @@ function start() {
           state.audioEnabled = !state.audioEnabled;
           window.__HALO_BRIDGE__.setAudioEnabled(state.audioEnabled);
           audioBtn.textContent = state.audioEnabled ? "Sound: On" : "Sound: Off";
+          audioBtn.setAttribute("aria-pressed", state.audioEnabled ? "true" : "false");
           audioBtn.className = "hud-pill" + (
             state.audioEnabled ? " active" : ""
           );
@@ -94,6 +138,21 @@ function start() {
           state.previewEndMs = match !== undefined ? undefined : Date.now() + 5400.0;
           state.wasZero = false;
           sync();
+        }));
+  hideBtn.addEventListener("click", (function () {
+          state.hudHidden = true;
+          syncHudVisibility();
+        }));
+  restoreBtn.addEventListener("click", (function () {
+          state.hudHidden = false;
+          syncHudVisibility();
+        }));
+  window.addEventListener("keydown", (function (ev) {
+          if (ev.key === "h" || ev.key === "H") {
+            state.hudHidden = !state.hudHidden;
+            return syncHudVisibility();
+          }
+          
         }));
   window.addEventListener("mousemove", (function (ev) {
           var nx = ev.clientX / window.innerWidth * 2.0 - 1.0;
